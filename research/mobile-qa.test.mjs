@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mobileQaSummary} from './mobile-qa.mjs';
+const rev='a'.repeat(40);
+test('missing and failed results do not pass',()=>{const r=mobileQaSummary({revision:rev,results:[{platform:'ios',feature:'launch',status:'fail',evidence:'fixture:run'}]});assert.equal(r.missing.length,9);assert.equal(r.failed.length,1);assert.equal(r.releaseCertified,false);});
+test('even completed fixture matrix is not release certification',()=>{const results=['ios','android'].flatMap(platform=>['launch','navigation','accessibility','offline','permissions'].map(feature=>({platform,feature,status:'pass',evidence:'fixture:run'})));const r=mobileQaSummary({revision:rev,results});assert.equal(r.fixtureMatrixComplete,true);assert.equal(r.releaseCertified,false);assert.throws(()=>mobileQaSummary({revision:rev,results:[...results,results[0]]}));});
